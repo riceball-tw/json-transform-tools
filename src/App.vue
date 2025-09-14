@@ -178,7 +178,7 @@ watchEffect(() => {
   formattedJson.value = JSON.stringify(parsedJson, null, 2)
 })
 
-watch(formattedJson, (newJson) => {
+watch(formattedJson, () => {
   updateJsonCrackIframe()
 })
 

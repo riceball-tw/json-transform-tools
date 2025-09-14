@@ -22,7 +22,7 @@ export const replaceJson = (obj: any, replaceText: string): any => {
   }
 };
 
-export function trimJson(obj: any, limit: number): any {
+export function trimJson(obj: any, limit = 2): any {
   if (Array.isArray(obj)) {
     return obj.slice(0, limit).map((item) => trimJson(item, limit));
   } else if (obj !== null && typeof obj === "object") {
