@@ -11,7 +11,7 @@
           </ol>
         </div>
 
-        <small class="font-serif italic">Open Sourced at <a class="underline" href="https://github.com/">GitHub</a></small>
+        <small class="font-serif italic">Open Sourced at <a class="underline" href="https://github.com/riceball-tw/json-transform-tools">GitHub</a></small>
       </div>
 
       <div class="flex flex-col gap-4">
