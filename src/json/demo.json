@@ -1,0 +1,103 @@
+{
+  "vehicleCatalog": {
+    "version": "2025.1.0",
+    "categories": [
+      {
+        "categoryName": "Sports Cars",
+        "stockCount": 50,
+        "models": [
+          {
+            "modelName": "Veloce GT",
+            "manufacturer": "Stellantis Automobili",
+            "powertrain": {
+              "engineType": "V8 Twin-Turbo",
+              "horsepower": 720,
+              "transmission": "8-Speed Dual-Clutch"
+            },
+            "availableColors": [
+              {
+                "colorName": "Racing Red",
+                "hexCode": "#FF0000"
+              },
+              {
+                "colorName": "Giallo Modena",
+                "hexCode": "#FFFF00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "categoryName": "Electric SUVs",
+        "stockCount": 120,
+        "models": [
+          {
+            "modelName": "Voltane Odyssey",
+            "manufacturer": "Edison Motors",
+            "powertrain": {
+              "engineType": "Dual Motor AWD",
+              "horsepower": 510,
+              "battery_kWh": 100
+            },
+            "availableColors": [
+              {
+                "colorName": "Glacier White",
+                "hexCode": "#FFFFFF"
+              },
+              {
+                "colorName": "Ocean Blue",
+                "hexCode": "#0000FF"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "categoryName": "Luxury Sedans",
+        "stockCount": 85,
+        "models": [
+          {
+            "modelName": "Serenity L",
+            "manufacturer": "Prestige Automotive",
+            "powertrain": {
+              "engineType": "3.0L Inline-6 Hybrid",
+              "horsepower": 450,
+              "transmission": "9-Speed Automatic"
+            },
+            "availableColors": [
+              {
+                "colorName": "Onyx Black",
+                "hexCode": "#000000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "categoryName": "Off-Road Trucks",
+        "stockCount": 65,
+        "models": [
+          {
+            "modelName": "Terra Dominator",
+            "manufacturer": "Apex Off-Road",
+            "powertrain": {
+              "engineType": "5.0L V8",
+              "horsepower": 480,
+              "drivetrain": "4x4 High/Low Range"
+            },
+            "availableColors": [
+              {
+                "colorName": "Desert Sand",
+                "hexCode": "#EDC9AF"
+              },
+              {
+                "colorName": "Forest Green",
+                "hexCode": "#228B22"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
