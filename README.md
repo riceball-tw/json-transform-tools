@@ -4,7 +4,7 @@
 
 - Data is processed locally
 - Transform JSON for AI or for Share
-- Visualize result with [JSON crack editor](https://jsoncrack.com/editor)
+- Visualize result with [Vue Flow](https://github.com/bcakmakoglu/vue-flow)
 
 ## Getting Started
 

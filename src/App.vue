@@ -7,7 +7,7 @@
           <ol class=" list-decimal list-inside italic font-serif pb-10">
             <li>Data is processed locally</li>
             <li>Transform JSON for AI or for Share</li>
-            <li>Visualize result with <a class="underline" href="https://jsoncrack.com/editor">JSON crack editor</a></li>
+            <li>Visualize result with <a class="underline" href="https://github.com/bcakmakoglu/vue-flow">Vue Flow</a></li>
           </ol>
         </div>
 
@@ -19,6 +19,13 @@
           <AccordionItem value="tools">
             <AccordionTrigger class="text-lg cursor-pointer">{ Tools }</AccordionTrigger>
             <AccordionContent class="flex flex-wrap justify-start gap-4">
+              <Button as-child variant="outline">
+                <Label :class="cn('p-8 cursor-pointer', isDarkMode && 'font-bold border-primary')">
+                  <Switch :model-value="isDarkMode" @update:model-value="toggleDarkMode" />
+                  Dark Mode
+                </Label>
+              </Button>
+
               <Button as-child variant="outline">
               <Label :class="cn('p-8 cursor-pointer', isPopulateWithFakeData && 'font-bold border-primary')">
                 <Switch :model-value="isPopulateWithFakeData" @update:model-value="isPopulateWithFakeData = !isPopulateWithFakeData" />
@@ -87,9 +94,9 @@
           </TabsTrigger>
         </TabsList>
         <div class="h-full flex flex-col lg:flex-row">
-          <TabsContent :force-mount="true" value="graph" :class="cn('hidden', (activeTabs === 'all' || activeTabs === 'editor') && 'block')">
+          <TabsContent :force-mount="true" value="graph" :class="cn('hidden h-full', (activeTabs === 'all' || activeTabs === 'editor') && 'block')">
             <vue-monaco-diff-editor
-              theme="vs-dark"
+              :theme="isDarkMode ? 'vs-dark' : 'vs-light'"
               :original="json"
               :modified="formattedJson"
               language="json"
@@ -103,9 +110,10 @@
               @mount="handleMount"
             />
           </TabsContent>
-          <TabsContent :force-mount="true" value="editor" :class="cn('hidden', (activeTabs === 'all' || activeTabs === 'graph') && 'block')">
-            <!-- https://jsoncrack.com/docs -->
-            <iframe ref="jsoncrackIframe" @load="updateJsonCrackIframe" src="https://jsoncrack.com/widget" width="100%" height="100%"></iframe>
+          <TabsContent :force-mount="true" value="editor" :class="cn('hidden h-full', (activeTabs === 'all' || activeTabs === 'graph') && 'block')">
+            <VueFlow :nodes="nodes" :edges="edges" :node-types="{ jsonObject: JsonObjectNode }" :class="{ dark: isDarkMode }">
+              <Background />
+            </VueFlow>
           </TabsContent>
         </div>
       </Tabs>
@@ -129,12 +137,21 @@ import {
   NumberFieldInput,
 } from "@/components/ui/number-field"
 import { cn } from './lib/utils'
-import { ref, shallowRef, watch, watchEffect } from 'vue'
+import JsonObjectNode from '@/components/JsonObjectNode.vue'
+import { ref, shallowRef, watch } from 'vue'
 import { VueMonacoDiffEditor } from '@guolao/vue-monaco-editor'
 import type { editor } from 'monaco-editor'
 import { replaceJson, trimJson } from '@/lib/transformObject'
+import { VueFlow, useVueFlow } from '@vue-flow/core'
+import { Background } from '@vue-flow/background'
+import { useDark, useToggle } from '@vueuse/core'
+import '@vue-flow/core/dist/style.css'
+import '@vue-flow/core/dist/theme-default.css'
+import { jsonToFlow } from '@/lib/jsonToFlow'
 
 // Tool Toggle States
+const isDarkMode = useDark()
+const toggleDarkMode = useToggle(isDarkMode)
 const isPopulateWithFakeData = ref<boolean>(false)
 const isTrimContent = ref<boolean>(false)
 
@@ -147,7 +164,10 @@ const json = ref(JSON.stringify(demo, null, 2))
 const formattedJson = ref(JSON.stringify(demo, null, 2))
 
 // Graph States
-const jsoncrackIframe = ref<HTMLIFrameElement | null>(null)
+const nodes = ref<any[]>([])
+const edges = ref<any[]>([])
+
+const { fitView } = useVueFlow()
 
 const activeTabs = ref<string | number>('all')
 
@@ -164,29 +184,34 @@ const handleMount = (diffEditorInstance: editor.IStandaloneDiffEditor) => {
   })
 }
 
-watchEffect(() => {
-  let parsedJson = JSON.parse(json.value)
+watch([json, isPopulateWithFakeData, fakeStringData, isTrimContent, trimLimit], () => {
+  try {
+    let parsedJson = JSON.parse(json.value)
     
-  if (isPopulateWithFakeData.value) {
-    parsedJson = replaceJson(parsedJson, String(fakeStringData.value))
+    if (isPopulateWithFakeData.value) {
+      parsedJson = replaceJson(parsedJson, String(fakeStringData.value))
+    }
+
+    if (isTrimContent.value) {
+      parsedJson = trimJson(parsedJson, trimLimit.value)
+    }
+
+    formattedJson.value = JSON.stringify(parsedJson, null, 2)
+  } catch (e) {
+    console.error('Invalid JSON', e)
   }
+}, { immediate: true })
 
-  if (isTrimContent.value) {
-    parsedJson = trimJson(parsedJson, trimLimit.value)
+watch(formattedJson, (newVal) => {
+  try {
+    const parsedJson = JSON.parse(newVal)
+    const { nodes: newNodes, edges: newEdges } = jsonToFlow(parsedJson)
+    nodes.value = newNodes
+    edges.value = newEdges
+    fitView()
+  } catch (e) {
+    console.error('Invalid formatted JSON', e)
   }
+}, { immediate: true })
 
-  formattedJson.value = JSON.stringify(parsedJson, null, 2)
-})
-
-watch(formattedJson, () => {
-  updateJsonCrackIframe()
-})
-
-const updateJsonCrackIframe = () => {
-  if (jsoncrackIframe.value) {
-    jsoncrackIframe.value.contentWindow?.postMessage({ 
-      json: formattedJson.value,
-    }, "*")
-  }
-}
 </script>
